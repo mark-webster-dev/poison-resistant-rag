@@ -1,0 +1,20 @@
+{
+  "local_dirs": ["sample_docs"],
+  "web": {
+    "allowlist": ["example.com", "docs.example.com"],
+    "urls": [
+      "https://example.com/policies",
+      "https://docs.example.com/handbook"
+    ]
+  },
+  "email": {
+    "org_domains": ["corp.example"],
+    "imap": {
+      "host": "imap.your-mail.example",
+      "user": "you@corp.example",
+      "password_env": "IMAP_PASSWORD",
+      "mailbox": "INBOX",
+      "limit": 200
+    }
+  }
+}

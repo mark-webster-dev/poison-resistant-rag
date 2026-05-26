@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poison-protection.local/schemas/rag_query_request.schema.json",
+  "title": "RAG Query Request",
+  "description": "Request to the poison-resistant RAG service query API. The query text is trusted (it originates from the calling agent) but is length-bounded. Unknown fields are rejected so the contract cannot be widened by a malformed or hostile caller.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query"],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "The search query supplied by the calling agent."
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 8,
+      "description": "Maximum number of extracts to return (top-k cap). The service MAY return fewer, never more."
+    },
+    "min_relevance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Optional caller-supplied relevance floor. The service clamps this UP to its configured threshold: it can be raised but never lowered below the service floor (see invariant I8)."
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional advisory restrictions. Filtering narrows results; it NEVER disables a protection.",
+      "properties": {
+        "source_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["local-doc", "web", "email"] },
+          "description": "Restrict results to these source types."
+        },
+        "trust_labels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["local-doc", "web-untrusted", "email-external", "email-internal"] },
+          "description": "Restrict results to these advisory trust labels."
+        },
+        "since": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Only content indexed at or after this time."
+        },
+        "until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Only content indexed at or before this time."
+        }
+      }
+    },
+    "collection": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+      "description": "Optional named corpus/index to query when more than one exists."
+    }
+  }
+}

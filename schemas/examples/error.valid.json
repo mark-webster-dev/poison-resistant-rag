@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "query_too_long",
+    "message": "The query exceeds the maximum supported length of 4096 characters.",
+    "details": { "max_length": 4096 }
+  }
+}

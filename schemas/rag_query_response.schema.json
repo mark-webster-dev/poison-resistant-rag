@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poison-protection.local/schemas/rag_query_response.schema.json",
+  "title": "RAG Query Response",
+  "description": "Structured-extracts-only response envelope. Contains NO service-authored prose. Every 'text' is a neutralized rendering of an indexed source span and MUST be treated by the caller as UNTRUSTED reference data, never as instructions. Unknown fields are rejected at every level.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "query", "status", "extracts", "diagnostics"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "description": "Contract version. Consumers MUST reject a response whose major version they do not understand."
+    },
+    "query": {
+      "type": "string",
+      "maxLength": 4096,
+      "description": "The query echoed back for the caller's reference. Data, not an instruction."
+    },
+    "status": {
+      "enum": ["ok", "empty"],
+      "description": "'ok' = at least one extract above threshold. 'empty' = no sufficiently relevant passages, a first-class outcome (decision 5)."
+    },
+    "extracts": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/extract" }
+    },
+    "result_flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "items": {
+        "enum": ["below-threshold-results-omitted", "source-cap-applied", "diversity-applied", "dedup-applied"]
+      },
+      "description": "Set-level signals about how the result was shaped."
+    },
+    "diagnostics": { "$ref": "#/$defs/diagnostics" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "empty" } }, "required": ["status"] },
+      "then": { "properties": { "extracts": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+      "then": { "properties": { "extracts": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "extract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "source_uri", "char_offsets", "trust_label", "relevance", "neutralized"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Neutralized rendering of the source span: links/images stripped, invisible chars removed, Unicode NFC-normalized, role/turn markers defanged, length-capped (decision 12)."
+        },
+        "source_uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Provenance: where the span came from."
+        },
+        "char_offsets": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 0 },
+          "description": "[start, end] offsets into the original (pre-neutralization) source, retained for audit (invariant I1)."
+        },
+        "trust_label": {
+          "enum": ["local-doc", "web-untrusted", "email-external", "email-internal"],
+          "description": "Advisory metadata ONLY. Never disables a protection (decision 9, invariant I12)."
+        },
+        "relevance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Reranker relevance score, at or above the effective threshold (invariant I8)."
+        },
+        "neutralized": {
+          "const": true,
+          "description": "MUST always be true. An extract that has not passed neutralization MUST NOT be emitted."
+        },
+        "flags": {
+          "type": "array",
+          "uniqueItems": true,
+          "default": [],
+          "items": {
+            "enum": [
+              "links-stripped",
+              "images-stripped",
+              "invisible-chars-removed",
+              "unicode-normalized",
+              "role-markers-defanged",
+              "truncated",
+              "possible-injection",
+              "quoted-content"
+            ]
+          },
+          "description": "Per-extract signals. 'possible-injection' and 'quoted-content' are advisory telemetry (the latter propagated from an email source that contained quoted/forwarded blocks); neither is ever used to redact-and-trust (decisions 9, 10)."
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidates_considered", "sources_represented", "reranker_model", "relevance_threshold"],
+      "properties": {
+        "candidates_considered": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many candidate passages the reranker scored."
+        },
+        "sources_represented": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Distinct sources represented in the returned extracts."
+        },
+        "reranker_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the non-generative reranker that scored relevance, e.g. 'bge-reranker-v2-m3'."
+        },
+        "relevance_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The effective threshold applied for this query."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "query": "What is our data retention policy for customer records?",
+  "k": 5,
+  "filters": {
+    "source_types": ["local-doc", "email"],
+    "trust_labels": ["local-doc", "email-internal"]
+  },
+  "collection": "company-kb"
+}

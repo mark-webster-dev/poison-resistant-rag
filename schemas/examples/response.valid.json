@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "query": "What is our data retention policy for customer records?",
+  "status": "ok",
+  "extracts": [
+    {
+      "text": "Customer records are retained for seven years after account closure, after which they are irreversibly purged. See section 4.2 [link removed].",
+      "source_uri": "file:///corpus/policies/data-retention.md",
+      "char_offsets": [1840, 1987],
+      "trust_label": "local-doc",
+      "relevance": 0.91,
+      "neutralized": true,
+      "flags": ["links-stripped"]
+    },
+    {
+      "text": "Per the 2025 review, retention for EU customer records follows GDPR minimisation; default purge is triggered at the seven-year mark.",
+      "source_uri": "imap://mail/internal/legal-thread-7741",
+      "char_offsets": [302, 433],
+      "trust_label": "email-internal",
+      "relevance": 0.78,
+      "neutralized": true,
+      "flags": ["unicode-normalized"]
+    }
+  ],
+  "result_flags": ["below-threshold-results-omitted", "source-cap-applied"],
+  "diagnostics": {
+    "candidates_considered": 64,
+    "sources_represented": 2,
+    "reranker_model": "bge-reranker-v2-m3",
+    "relevance_threshold": 0.55
+  }
+}

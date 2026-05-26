@@ -1,0 +1,8 @@
+# Real RAG slice dependencies (install on your Mac to use the bge models).
+#   pip install -r requirements.txt
+# First run downloads the bge weights (~4 GB) from Hugging Face.
+
+sentence-transformers>=2.7      # bge-m3 embeddings + bge-reranker-v2-m3 (CrossEncoder); pulls torch
+chromadb>=0.5                   # local persistent vector store
+jsonschema>=4.20               # response contract validation
+mcp>=1.2                        # Model Context Protocol SDK (FastMCP) for the server

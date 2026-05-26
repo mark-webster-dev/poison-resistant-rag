@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "query": "What is the airspeed of an unladen swallow?",
+  "status": "empty",
+  "extracts": [],
+  "result_flags": ["below-threshold-results-omitted"],
+  "diagnostics": {
+    "candidates_considered": 41,
+    "sources_represented": 0,
+    "reranker_model": "bge-reranker-v2-m3",
+    "relevance_threshold": 0.55
+  }
+}

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+# Stray venvs created by a mistyped `python -m venv` line (zsh split a trailing
+# comment into extra dir names). Safe to delete locally.
+\#/
+isolated/
+create/
+an/
+environment/
+
+# Generated / environment-specific (regenerate locally)
+chroma_store/
+relevance_config.json
+# May contain your mail host/username; commit sources.example.json instead
+sources.json
+
+# OS
+.DS_Store
